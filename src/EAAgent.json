@@ -1,0 +1,80 @@
+{
+    "agent": {
+        "host": "0.0.0.0",
+        "ip": "192.168.15.78",
+        "port": "5000",
+        "name": "Ecos Acesso"
+    },
+    "database": {
+        "host": "DESKTOP-KLEVERS\\SQLEXPRESS",
+        "name": "easyaccess",
+        "odbcdriver": "{ODBC Driver 17 for SQL Server}",
+        "user": "sa",
+        "pass": "123456",
+        "path": "CAMINHO",
+        "type": "SQLSERVER"
+    },
+    "credenciais": {
+        "usr": "admin",
+        "pwd": "admin",
+        "port": "80"
+    },
+    "devices": [
+        {
+            "marca": "controlid",
+            "enabled": true,
+            "ip": "192.168.0.18",
+            "door": 1,
+            "antena": false,
+            "modo_acesso": "catra",
+            "posicao": "A",
+            "sentido_entrada": "clockwise",
+            "sentido_saida": "anticlockwise",
+            "antipassback_timeout": 60,
+            "session": "",
+            "device_id": ""
+        },
+        {
+            "marca": "controlid",
+            "enabled": false,
+            "ip": "192.168.0.51",
+            "door": 1,
+            "antena": true,
+            "modo_acesso": "door",
+            "posicao": "E",
+            "sentido_entrada": "",
+            "sentido_saida": "",
+            "antipassback_timeout": 0,
+            "session": "",
+            "device_id": ""
+        },
+        {
+            "marca": "hikvision",
+            "enabled": false,
+            "ip": "192.168.15.84",
+            "door": 1,
+            "antena": false,
+            "modo_acesso": "door",
+            "posicao": "S",
+            "sentido_entrada": "",
+            "sentido_saida": "",
+            "antipassback_timeout": 0,
+            "session": "",
+            "device_id": ""
+        },
+        {
+            "marca": "nice",
+            "enabled": false,
+            "ip": "192.168.15.30",
+            "door": 1,
+            "antena": false,
+            "modo_acesso": "door",
+            "posicao": "S",
+            "sentido_entrada": "",
+            "sentido_saida": "",
+            "antipassback_timeout": 0,
+            "session": "",
+            "device_id": ""
+        }
+    ]
+}

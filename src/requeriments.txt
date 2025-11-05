@@ -1,0 +1,14 @@
+pyinstaller
+#dbus-python
+#PyQt5
+plyer
+#win32service
+pystray
+flask
+flask_cors
+requests
+xmltodict
+pyodbc
+pythonping
+Pillow
+googletrans==4.0.0-rc1

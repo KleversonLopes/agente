@@ -1,0 +1,11 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+
+# pastas
+dist/
+build/
+data/
+
+docs/
+bkp/
+assets/

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt_br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            font-size: 24px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin-top: 120px;
+        }
+        .header {
+            top: 0; 
+            left: 0;
+            position: fixed;
+            z-index: 100;
+            background-color: skyblue;
+            width: 100%;
+            height: 115px;
+            justify-content: center;
+            align-items: center
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* Define 3 colunas iguais */
+            gap: 10px; /* Espaço entre as divs */
+        }
+        .box {
+            flex: 1; /* Faz com que cada div tenha o mesmo tamanho */
+            margin: 5px;
+            padding: 20px;
+            border: 1px solid #000;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 5px;
+            text-align: left;
+        }
+        .message {
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .config-form, .add-device-form {
+            display: none;
+            margin-top: 20px;
+        }
+        .config-section {
+            margin-bottom: 20px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .config-section label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .config-section input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Painel de Controle do Agente Easy Access</h1>
+        <button id="viewLog">Ver Log</button>
+        <button id="configurations">Configurações</button>
+        <button id="devices">Dispositivos</button>
+        <button id="reconecte">Reconecta</button>
+        <!--
+            <button id="addDevice">Adicionar Dispositivo</button>
+        -->
+    </div>
+    <p class="message" id="message"></p>
+
+    <pre id="log"></pre>
+
+    <div class="config-form" id="configForm">
+        <h2>Configurações</h2>
+        <form id="configurationsForm">
+            <div class="container">
+                <div class="config-section">
+                    <h3>Agente</h3>
+                    <label for="agent.host">Host:</label>
+                    <input type="text" id="agent.host" name="agent.host" required>
+                    
+                    <label for="agent.ip">IP:</label>
+                    <input type="text" id="agent.ip" name="agent.ip" required>
+                    
+                    <label for="agent.port">Porta:</label>
+                    <input type="number" id="agent.port" name="agent.port" required>
+                    
+                    <label for="agent.name">Nome:</label>
+                    <input type="text" id="agent.name" name="agent.name" required>
+                </div>
+    
+                <div class="config-section">
+                    <h3>Database</h3>
+                    <label for="database.host">Host:</label>
+                    <input type="text" id="database.host" name="database.host" required>
+                    
+                    <label for="database.name">Nome:</label>
+                    <input type="text" id="database.name" name="database.name" required>
+                    
+                    <label for="database.odbcdriver">Driver ODBC:</label>
+                    <input type="text" id="database.odbcdriver" name="database.odbcdriver" value="{ODBC Driver 13 for SQL Server}" readonly>
+                    
+                    <label for="database.user">Usuário:</label>
+                    <input type="text" id="database.user" name="database.user" required>
+                    
+                    <label for="database.pass">Senha:</label>
+                    <input type="password" id="database.pass" name="database.pass" required>
+                    
+                    <label for="database.path">Caminho:</label>
+                    <input type="text" id="database.path" name="database.path">
+                    
+                    <label for="database.type">Tipo:</label>
+                    <input type="text" id="database.type" name="database.type" value="SQLSERVER" readonly>
+                </div>
+    
+                <div class="config-section">
+                    <h3>Credenciais de Dispositivo</h3>
+                    <label for="credenciais.usr">Usuário:</label>
+                    <input type="text" id="credenciais.usr" name="credenciais.usr" required>
+                    
+                    <label for="credenciais.pwd">Senha:</label>
+                    <input type="password" id="credenciais.pwd" name="credenciais.pwd" required>
+                    
+                    <label for="credenciais.port">Porta:</label>
+                    <input type="number" id="credenciais.port" name="credenciais.port" required>
+                </div>
+                <!--
+                <div class="config-section" id="devicesSection">
+                    <h3>Dispositivos</h3>
+                    '''Dispositivos serão gerados dinamicamente aqui'''
+                    <table id="devicesTable">
+                        <thead>
+                            <tr>
+                                <th>Marca</th>
+                                <th>IP</th>
+                                <th>Door</th>
+                                <th>Session</th>
+                                <th>Enabled</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            '''Dispositivos serão gerados dinamicamente aqui'''
+                        </tbody>
+                    </table>
+                </div>
+                -->
+            </div>
+
+            <button type="submit">Salvar Configurações</button>
+        </form>
+    </div>
+
+    <div class="add-device-form" id="addDeviceForm">
+        <h2>Adicionar Dispositivo</h2>
+        <form id="deviceForm">
+            <label for="marca">Marca:</label>
+            <input type="text" id="marca" name="marca" required>
+            
+            <label for="ip">IP:</label>
+            <input type="text" id="ip" name="ip" required>
+
+            <label for="door">Door:</label>
+            <input type="number" id="door" name="door" required>
+            
+            <label for="enabled">Enabled:</label>
+            <input type="checkbox" id="enabled" name="enabled">
+            
+            <button type="submit">Salvar Dispositivo</button>
+        </form>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const serverUrl = window.location.origin;
+            var devices = [];
+
+            document.getElementById('viewLog').addEventListener('click', async () => {
+                try {
+                    const response = await fetch(`${serverUrl}/log`, {
+                        method: 'GET'
+                    });
+                    if (response.ok) {
+                        const logText = await response.text();
+                        document.getElementById('log').innerText = logText;
+                    } else {
+                        document.getElementById('message').innerText = 'Error fetching log';
+                    }
+                } catch (error) {
+                    document.getElementById('message').innerText = 'Error fetching log no try';
+                    console.error('Error:', error);
+                }
+            });
+
+
+            document.getElementById('configurations').addEventListener('click', async () => {
+                document.getElementById('log').innerText = null;
+
+                //const teste = prompt('Entre com o token de acesso:');
+                const authToken = prompt('Entre com o token de acesso:');
+                if (!authToken) {
+                    document.getElementById('message').innerText = 'Token de acesso é obrigatório para configurar o serviço';
+                    return;
+                }
+
+                try {
+                    //console.info(`${serverUrl}/config`);
+                    const response = await fetch(`${serverUrl}/config`, { 
+                        method: 'GET',
+                        headers: {
+                            'Authorization': authToken
+                        }
+                    });
+                    if (response.ok) {
+                        const configData = await response.json();
+                        document.getElementById('message').innerText = null;
+                        generateConfigForm(configData);
+                        document.getElementById('configForm').style.display = 'block';
+                    } else {
+                        document.getElementById('message').innerText = 'Else Erro ao carregar configurações';
+                    }
+                } catch (error) {
+                    document.getElementById('message').innerText = 'catch Erro ao carregar configurações';
+                    console.error('Error:', error);
+                }
+            });
+
+            document.getElementById('devices').addEventListener('click', async () => {
+                //alert('Lendo dispositivos');
+                try {
+                    const response = await fetch(`${serverUrl}/dispositivos`, {
+                        method: 'GET'
+                    });
+                    const result = await response.json();
+                    document.getElementById('message').innerText = result.message || 'Erro ao ler dispositivos';
+                } catch (error) {
+                    document.getElementById('message').innerText = 'Erro ao tentar ler dispositivos';
+                    console.error('Error:', error);
+                }
+            });
+
+            document.getElementById('reconecte').addEventListener('click', async () => {
+                try {
+                    const response = await fetch(`${serverUrl}/reconecte`, {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+                    document.getElementById('message').innerText = result.message || 'Erro ao reconectar dispositivos';
+                } catch (error) {
+                    document.getElementById('message').innerText = 'Erro ao tentar reconectar dispositivos';
+                    console.error('Error:', error);
+                }
+            });
+
+            document.getElementById('configurationsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const configData = {};
+                formData.forEach((value, key) => {
+                    if (key.includes('.')) {
+                        const [section, field] = key.split('.');
+                        if (!configData[section]) {
+                            configData[section] = {};
+                        }
+                        configData[section][field] = value;
+                    } else {
+                        configData[key] = value;
+                    }
+                });
+                //console.log('Devices', configData)
+                
+                try {
+                    const response = await fetch('http://localhost:5000/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(configData)
+                    });
+                    const result = await response.json();
+                    document.getElementById('message').innerText = result.message || 'Erro ao salvar configurações';
+                } catch (error) {
+                    document.getElementById('message').innerText = 'Erro ao salvar configurações';
+                    console.error('Error:', error);
+                }
+            });
+            /*
+            document.getElementById('addDevice').addEventListener('click', () => {
+                document.getElementById('addDeviceForm').style.display = 'block';
+            });
+            */
+
+            document.getElementById('deviceForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const deviceData = {};
+                formData.forEach((value, key) => {
+                    deviceData[key] = key === 'enabled' ? e.target[key].checked : value;
+                });
+
+                try {
+                    const response = await fetch(`${serverUrl}/adicionar_dispositivo`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(deviceData)
+                    });
+                    const result = await response.json();
+                    document.getElementById('message').innerText = result.message || 'Erro ao adicionar dispositivo';
+                    document.getElementById('addDeviceForm').style.display = 'none';
+                } catch (error) {
+                    document.getElementById('message').innerText = 'Erro ao adicionar dispositivo';
+                    console.error('Error:', error);
+                }
+            });
+
+        });
+
+        function generateConfigForm(config) {
+            //console.log('ConfigData', config)
+            document.getElementById('agent.host').value = config.data.agent.host;
+            document.getElementById('agent.ip').value = config.data.agent.ip;
+            document.getElementById('agent.port').value = config.data.agent.port;
+            document.getElementById('agent.name').value = config.data.agent.name;
+            
+            document.getElementById('database.host').value = config.data.database.host;
+            document.getElementById('database.name').value = config.data.database.name;
+            document.getElementById('database.odbcdriver').value = config.data.database.odbcdriver;
+            document.getElementById('database.user').value = config.data.database.user;
+            document.getElementById('database.pass').value = config.data.database.pass;
+            document.getElementById('database.path').value = config.data.database.path;
+            document.getElementById('database.type').value = config.data.database.type;
+
+            document.getElementById('credenciais.usr').value = config.data.credenciais.usr;
+            document.getElementById('credenciais.pwd').value = config.data.credenciais.pwd;
+            document.getElementById('credenciais.port').value = config.data.credenciais.port;
+        }
+
+        function generateTableDevices(devices) {
+            console.log('Devices', devices)
+            //const devicesSection = document.getElementById('devicesSection');
+            //devicesSection.innerHTML = ''; // Limpa a seção de dispositivos
+
+            /**/
+            const tableDevices = document.querySelector('#devicesTable tbody');
+            tableDevices.innerHTML = ''; // Limpa a tabela de dispositivos
+
+            devices.forEach((device, index) => {
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td><input type="text" id="device.marca.${index}" name="device.marca.${index}" value="${device.marca}" required></td>
+                    <td><input type="text" id="device.ip.${index}" name="device.ip.${index}" value="${device.ip}" required></td>
+                    <td><input type="number" id="device.door.${index}" name="device.door.${index}" value="${device.door}" required></td>
+                    <td><input type="text" id="device.session.${index}" name="device.session.${index}" value="${device.session}"></td>
+                    <td><input type="checkbox" id="device.enabled.${index}" name="device.enabled.${index}" ${device.enabled ? 'checked' : ''}></td>
+                `;
+
+                tableDevices.appendChild(row);
+            });
+            /**/
+
+            //console.log('devices:', devices)
+        }
+    </script>
+</body>
+</html>
